@@ -1,0 +1,1789 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Transaction Tracker — Single Page App</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+                              :root {
+                                --bg: #f7fafc;
+                                --card: #ffffff;
+                                --muted: #6b7280;
+                                --accent: #2563eb;
+                                --accent-2: #059669;
+                                --danger: #ef4444;
+                                --glass: rgba(255, 255, 255, 0.6);
+                                --radius: 12px;
+                                --shadow: 0 10px 30px rgba(2, 6, 23, 0.08);
+                                --glass-2: rgba(2, 6, 23, 0.04);
+                                --maxwrap: 1100px;
+                              }
+
+                              /* responsive root font for better scaling */
+                              html {
+                                box-sizing: border-box;
+                                -webkit-text-size-adjust: 100%;
+                                font-size: 16px;
+                              }
+                              @media (max-width: 1200px) {
+                                html {
+                                  font-size: 15px;
+                                }
+                              }
+                              @media (max-width: 900px) {
+                                html {
+                                  font-size: 15px;
+                                }
+                              }
+                              @media (max-width: 480px) {
+                                html {
+                                  font-size: 14px;
+                                }
+                              }
+
+                              *,
+                              *::before,
+                              *::after {
+                                box-sizing: inherit;
+                              }
+                              body {
+                                font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto,
+                                  "Helvetica Neue", Arial;
+                                margin: 0;
+                                background: linear-gradient(180deg, var(--bg), #ffffff);
+                                color: #111827;
+                                -webkit-font-smoothing: antialiased;
+                                min-height: 100vh;
+                                display: flex;
+                                justify-content: center;
+                                align-items: stretch;
+                                padding: 18px;
+                              }
+
+                              /* container uses fluid width with max constraint */
+                              .wrap {
+                                width: 100%;
+                                max-width: var(--maxwrap);
+                                margin: 0 auto;
+                                display: flex;
+                                flex-direction: column;
+                                gap: 18px;
+                              }
+
+                              header {
+                                display: flex;
+                                gap: 16px;
+                                align-items: center;
+                                justify-content: space-between;
+                                flex-wrap: wrap;
+                              }
+                              h1 {
+                                font-size: clamp(1rem, 1.6vw, 1.125rem);
+                                margin: 0;
+                              }
+                              p.lead {
+                                margin: 4px 0 0;
+                                color: var(--muted);
+                                font-size: 0.85rem;
+                                max-width: 54ch;
+                              }
+
+                              .card {
+                                background: var(--card);
+                                border-radius: var(--radius);
+                                padding: 16px;
+                                box-shadow: var(--shadow);
+                                transition: transform 0.25s ease, box-shadow 0.25s ease;
+                              }
+                              .card:where(:hover) {
+                                transform: translateY(-4px);
+                              }
+
+                              /* layout grid for form (modal only) */
+                              form.grid {
+                                display: grid;
+                                grid-template-columns: repeat(12, 1fr);
+                                gap: 10px;
+                                align-items: end;
+                              }
+                              label {
+                                font-size: 0.78rem;
+                                color: var(--muted);
+                                display: block;
+                                margin-bottom: 6px;
+                              }
+                              input[type="text"],
+                              input[type="date"],
+                              input[type="number"],
+                              select,
+                              .toolbar input {
+                                width: 100%;
+                                padding: 10px 12px;
+                                border: 1px solid #e5e7eb;
+                                border-radius: 10px;
+                                font-size: 0.95rem;
+                                outline: none;
+                                transition: box-shadow 0.15s ease, border-color 0.15s ease;
+                              }
+                              input:focus,
+                              select:focus {
+                                box-shadow: 0 6px 20px rgba(37, 99, 235, 0.08);
+                                border-color: rgba(37, 99, 235, 0.6);
+                              }
+
+                              /* column helpers (responsive-friendly) */
+                              .col-2 {
+                                grid-column: span 2;
+                              }
+                              .col-3 {
+                                grid-column: span 3;
+                              }
+                              .col-4 {
+                                grid-column: span 4;
+                              }
+                              .col-6 {
+                                grid-column: span 6;
+                              }
+                              .col-12 {
+                                grid-column: span 12;
+                              }
+                              .actions {
+                                display: flex;
+                                gap: 8px;
+                                align-items: center;
+                                flex-wrap: wrap;
+                              }
+
+                              /* buttons */
+                              .btn {
+                                background: var(--accent);
+                                color: white;
+                                padding: 10px 12px;
+                                border-radius: 10px;
+                                border: 0;
+                                cursor: pointer;
+                                display: inline-flex;
+                                gap: 8px;
+                                align-items: center;
+                                font-weight: 600;
+                                transition: transform 0.12s ease, box-shadow 0.12s ease;
+                                font-size: 0.95rem;
+                              }
+                              .btn:active {
+                                transform: translateY(1px);
+                              }
+                              .btn.ghost {
+                                background: transparent;
+                                color: var(--accent);
+                                border: 1px solid #e6eefc;
+                              }
+                              .btn.danger {
+                                background: var(--danger);
+                              }
+                              .btn-icon {
+                                background: transparent;
+                                border: 0;
+                                padding: 8px;
+                                border-radius: 8px;
+                                cursor: pointer;
+                                display: inline-flex;
+                                align-items: center;
+                                justify-content: center;
+                              }
+                              .btn-icon svg {
+                                width: 18px;
+                                height: 18px;
+                                opacity: 0.95;
+                              }
+                              .btn.small {
+                                padding: 6px 8px;
+                                font-size: 0.85rem;
+                                border-radius: 8px;
+                              }
+
+                              /* Clear All button tweaks */
+                              #clearAllBtn {
+                                display: inline-flex;
+                                align-items: center;
+                                gap: 6px;
+                              }
+
+                              /* toolbar compacting & mobile behavior */
+                              .btn-text {
+                                display: inline-block;
+                              }
+                              /* allow toolbar to scroll horizontally if too many buttons */
+                              .toolbar {
+                                overflow-x: visible;
+                                -webkit-overflow-scrolling: touch;
+                                display: flex;
+                                gap: 10px;
+                                align-items: center;
+                              }
+
+                            /* on smaller screens keep toolbar horizontal and allow horizontal scroll,
+                           keep button labels visible so users know what each button does */
+                   /* Mobile / small screens toolbar: allow wrapping into sensible rows
+               - prefer single-row when space is available
+               - when space is limited, wrap into 2 columns (2 buttons per row)
+               - on very small screens, each button becomes full-width */
+            @media (max-width: 700px) {
+              .toolbar {
+                display: flex;
+                flex-direction: row;      /* keep horizontal flow */
+                flex-wrap: wrap;         /* allow wrapping into rows */
+                gap: 10px;
+                align-items: center;
+                justify-content: flex-start;
+                padding-bottom: 6px;
+                overflow-x: hidden;      /* hide horizontal scroll; we'll wrap into rows */
+              }
+
+              /* Default button sizing on small screens:
+                 try to fit up to 4 buttons in a row if space permits.
+                 Each button can shrink (flex-basis) but prefers these widths. */
+              .toolbar .btn {
+                flex: 0 1 220px;        /* prefer 220px but can shrink */
+                min-width: 140px;       /* ensures icon+label fit */
+                padding: 8px 12px;
+                font-size: 0.9rem;
+                border-radius: 8px;
+                display: inline-flex;
+                gap: 8px;
+                align-items: center;
+                justify-content: center;
+                white-space: nowrap;
+              }
+
+              /* Make smaller 'ghost' / small variants behave similarly */
+              .toolbar .btn.ghost,
+              .toolbar .btn.small {
+                flex: 0 1 220px;
+              }
+
+              /* When container becomes narrower, force two buttons per row
+                 by giving buttons 50% minus gap. This triggers naturally when
+                 available width < ~440px per pair. */
+              @media (max-width: 480px) {
+                .toolbar .btn {
+                  flex: 0 1 calc(50% - 10px);
+                  min-width: 0; /* allow the 50% rule to work on tiny screens */
+                }
+              }
+
+              /* On very small phones, make buttons full-width (single column) for accessibility */
+              @media (max-width: 360px) {
+                .toolbar .btn {
+                  flex: 0 1 100%;
+                  min-width: 0;
+                }
+              }
+
+              /* Keep button text visible */
+              .toolbar .btn-text {
+                display: inline-block;
+              }
+
+              /* ensure inputs/selects remain usable inside the toolbar */
+              .toolbar input,
+              .toolbar select {
+                flex: 1 1 160px;
+                min-width: 100px;
+              }
+            }
+
+
+
+                                /* keep small "Add" text on mid-width screens if desired (adjust as needed) */
+                                @media (max-width: 900px) and (min-width: 701px) {
+                                  .toolbar .btn-text {
+                                    display: inline-block;
+                                    font-size: 0.8rem;
+                                  }
+                                }
+
+                                /* keep toolbar scrollable when many buttons (horizontal) */
+                                .toolbar {
+                                  overflow-x: auto;
+                                }
+                              }
+
+                              /* extra-small: increase tap targets */
+                              @media (max-width: 420px) {
+                                .btn,
+                                .btn-icon {
+                                  padding: 12px;
+                                }
+                                input[type="text"],
+                                input[type="number"],
+                                select {
+                                  padding: 12px 14px;
+                                }
+                                .wrap {
+                                  padding: 8px;
+                                }
+                                .toolbar {
+                                  flex-wrap: nowrap;
+                                  overflow-x: auto;
+                                }
+                                .toolbar .btn {
+                                  padding: 12px;
+                                  min-width: 48px;
+                                  min-height: 48px;
+                                  font-size: 0.82rem;
+                                  gap: 6px;
+                                }
+                                #clearAllBtn {
+                                  /* if toolbar stacks vertically on some devices, ensure clear all remains full width */
+                                  /* not forcing width here to keep horizontal scroll behavior */
+                                }
+                              }
+
+                              /* Compact summary displayed inside the top toolbar (small badges) */
+                              .toolbar .summary-toolbar {
+                                display: flex;
+                                gap: 8px;
+                                align-items: center;
+                                margin-left: 8px;
+                              }
+                              .summary-badge {
+                                background: linear-gradient(180deg, #fff, #fbfdff);
+                                border: 1px solid rgba(2, 6, 23, 0.04);
+                                padding: 6px 8px;
+                                border-radius: 10px;
+                                box-shadow: 0 6px 16px rgba(2, 6, 23, 0.04);
+                                min-width: 86px;
+                                display: flex;
+                                flex-direction: column;
+                                gap: 2px;
+                                text-align: left;
+                                font-size: 0.78rem;
+                              }
+                              .summary-badge .label {
+                                color: var(--muted);
+                                font-size: 0.65rem;
+                                text-transform: uppercase;
+                                letter-spacing: 0.4px;
+                              }
+                              .summary-badge .val {
+                                font-weight: 700;
+                                font-size: 0.9rem;
+                              }
+
+                              /* collapse to single compact badge on very small phones */
+                              @media (max-width: 420px) {
+                                .toolbar .summary-toolbar {
+                                  display: none;
+                                } /* hide toolbar badges on very small screens to keep space for search */
+                                /* the main summary under the table still shows on small screens */
+                              }
+
+                              .toolbar input {
+                                max-width: 220px;
+                                padding: 10px;
+                                border-radius: 10px;
+                              }
+                              .toolbar select {
+                                padding: 10px;
+                                border-radius: 10px;
+                              }
+
+                              /* table but mobile-friendly */
+                              .table-wrap {
+                                width: 100%;
+                                margin-top: 12px;
+                                border-radius: 8px;
+                                overflow: hidden;
+                              }
+                              table {
+                                width: 100%;
+                                border-collapse: collapse;
+                                table-layout: fixed;
+                              }
+                              thead tr {
+                                background: linear-gradient(90deg, #fbfbfd, #f7f9fc);
+                              }
+                              th,
+                              td {
+                                padding: 12px 10px;
+                                text-align: left;
+                                border-bottom: 1px solid #f3f4f6;
+                                font-size: 0.95rem;
+                                word-wrap: break-word;
+                              }
+                              th {
+                                font-size: 0.72rem;
+                                color: var(--muted);
+                                text-transform: uppercase;
+                                letter-spacing: 0.6px;
+                              }
+                              tr.row {
+                                transition: background 0.12s ease;
+                              }
+                              tr.row:hover {
+                                background: var(--glass-2);
+                              }
+                              .status {
+                                display: inline-block;
+                                padding: 6px 10px;
+                                border-radius: 999px;
+                                font-size: 0.85rem;
+                                cursor: pointer;
+                                user-select: none;
+                              }
+                              .status.pending {
+                                background: #fff3cd;
+                                color: #854d0e;
+                              }
+                              .status.received {
+                                background: #d1fae5;
+                                color: #065f46;
+                              }
+
+                              .small {
+                                font-size: 0.82rem;
+                                color: var(--muted);
+                              }
+                              .controls {
+                                display: flex;
+                                gap: 6px;
+                                align-items: center;
+                              }
+                              .empty {
+                                padding: 28px;
+                                text-align: center;
+                                color: var(--muted);
+                              }
+
+                              /* card-list for mobile to avoid horizontal scrolling */
+
+                              /* SUMMARY (totals) */
+                              .summary {
+                                display: flex;
+                                gap: 12px;
+                                align-items: center;
+                                justify-content: flex-start;
+                                flex-wrap: wrap;
+                                margin-bottom: 12px;
+                              }
+                              .summary-item {
+                                background: linear-gradient(180deg, #ffffff, #fbfdff);
+                                border: 1px solid rgba(2, 6, 23, 0.04);
+                                padding: 10px 12px;
+                                border-radius: 12px;
+                                box-shadow: 0 8px 20px rgba(2, 6, 23, 0.04);
+                                min-width: 160px;
+                                display: flex;
+                                flex-direction: column;
+                                gap: 6px;
+                              }
+                              .summary-label {
+                                font-size: 0.72rem;
+                                color: var(--muted);
+                                text-transform: uppercase;
+                                letter-spacing: 0.6px;
+                              }
+                              .summary-value {
+                                font-weight: 700;
+                                font-size: 1.05rem;
+                              }
+                              .summary-value.small {
+                                font-size: 0.95rem;
+                                font-weight: 600;
+                              }
+
+                              /* show compact on very small screens */
+                              @media (max-width: 420px) {
+                                .summary-item {
+                                  min-width: unset;
+                                  flex: 1;
+                                  padding: 12px;
+                                }
+                              }
+
+                              .row-card {
+                                display: none;
+                                background: linear-gradient(180deg, #fff, #fbfdff);
+                                border-radius: 10px;
+                                padding: 12px;
+                                margin-bottom: 10px;
+                                box-shadow: 0 6px 18px rgba(2, 6, 23, 0.04);
+                              }
+
+                              /* modal + toast (custom alert/confirm) */
+                              .modal-backdrop {
+                                position: fixed;
+                                inset: 0;
+                                display: none;
+                                align-items: center;
+                                justify-content: center;
+                                padding: 20px;
+                                z-index: 60;
+                              }
+                              .modal-backdrop.show {
+                                display: flex;
+                              }
+                              .modal {
+                                background: var(--card);
+                                padding: 18px;
+                                border-radius: 12px;
+                                max-width: 620px;
+                                width: 100%;
+                                box-shadow: 0 18px 60px rgba(2, 6, 23, 0.2);
+                                transform: translateY(12px);
+                                opacity: 0;
+                                transition: transform 0.22s cubic-bezier(0.2, 0.9, 0.3, 1),
+                                  opacity 0.22s ease;
+                              }
+                              .modal-backdrop.show .modal {
+                                transform: none;
+                                opacity: 1;
+                              }
+                              .modal h3 {
+                                margin: 0 0 8px 0;
+                              }
+
+                              /* toast */
+                              .toast-wrap {
+                                position: fixed;
+                                right: 20px;
+                                bottom: 20px;
+                                display: flex;
+                                flex-direction: column-reverse;
+                                gap: 10px;
+                                z-index: 80;
+                              }
+                              .toast {
+                                min-width: 220px;
+                                background: #111827;
+                                color: white;
+                                padding: 12px 14px;
+                                border-radius: 10px;
+                                box-shadow: 0 10px 30px rgba(2, 6, 23, 0.2);
+                                display: flex;
+                                gap: 10px;
+                                align-items: center;
+                                transform: translateY(12px);
+                                opacity: 0;
+                                transition: transform 0.18s ease, opacity 0.18s ease;
+                              }
+                              .toast.show {
+                                transform: none;
+                                opacity: 1;
+                              }
+                              .toast.success {
+                                background: var(--accent-2);
+                              }
+                              .toast.warn {
+                                background: #f59e0b;
+                              }
+                              .toast.info {
+                                background: var(--accent);
+                              }
+
+                              .smooth {
+                                transition: all 0.18s ease;
+                              }
+
+                              .text-right {
+                                text-align: right;
+                              }
+                              .muted {
+                                color: var(--muted);
+                              }
+                              .sr-only {
+                                position: absolute;
+                                width: 1px;
+                                height: 1px;
+                                padding: 0;
+                                margin: -1px;
+                                overflow: hidden;
+                                clip: rect(0, 0, 0, 0);
+                                white-space: nowrap;
+                                border: 0;
+                              }
+
+                              /* RESPONSIVE BEHAVIOR */
+
+                              /* medium screens */
+                              @media (max-width: 960px) {
+                                .col-4,
+                                .col-3,
+                                .col-2 {
+                                  grid-column: span 6;
+                                }
+                                form.grid {
+                                  grid-auto-rows: minmax(40px, auto);
+                                }
+                                .toolbar {
+                                  width: 100%;
+                                  margin-top: 8px;
+                                  flex-wrap: wrap;
+                                }
+                                .toolbar input {
+                                  flex: 1;
+                                  min-width: 120px;
+                                }
+                                .toolbar select {
+                                  min-width: 120px;
+                                }
+                                .wrap {
+                                  padding: 12px;
+                                }
+                              }
+
+                  /* small screens: switch to stacked inputs and card rows,
+                     but keep toolbar horizontal (side-by-side buttons) */
+                  @media (max-width: 700px) {
+                    .row-card .card-edit {
+                      color: #ffffff !important;
+                    }
+
+                    .col-4,
+                    .col-3,
+                    .col-2 {
+                      grid-column: span 12;
+                    }
+
+                    /* hide the date column in the table but show it in cards */
+                    th:nth-child(4),
+                    td:nth-child(4) {
+                      display: none;
+                    }
+
+                    /* table -> hidden on very small devices; show card list instead */
+                    table {
+                      display: none;
+                    }
+                    .row-card {
+                      display: block;
+                    }
+                    .table-wrap {
+                      padding: 6px 0;
+                    }
+
+                    /* keep toolbar horizontal and scrollable */
+                    .toolbar {
+                      flex-direction: row;
+                      align-items: center;
+                      overflow-x: auto;
+                      gap: 8px;
+                    }
+
+                    .toolbar select,
+                    .toolbar input {
+                      width: auto;
+                    }
+
+                    .card {
+                      padding: 12px;
+                    }
+                  }
+
+                              /* extra small: increase tap targets (kept earlier but fine to keep) */
+                              @media (max-width: 420px) {
+                                .btn,
+                                .btn-icon {
+                                  padding: 12px;
+                                }
+                                input[type="text"],
+                                input[type="number"],
+                                select {
+                                  padding: 12px 14px;
+                                }
+                                .wrap {
+                                  padding: 8px;
+                                }
+                              }
+
+                              /* accessibility focus */
+                              .btn:focus,
+                              .btn-icon:focus,
+                              input:focus,
+                              select:focus {
+                                outline: 3px solid rgba(37, 99, 235, 0.12);
+                                outline-offset: 2px;
+                              }
+
+                              /* small utility to keep long text tidy */
+                              .truncate {
+                                overflow: hidden;
+                                text-overflow: ellipsis;
+                                white-space: nowrap;
+                                display: block;
+                                max-width: 100%;
+                              }
+
+
+                              /* ---- toolbar: force equal button widths + responsive wrap ---- */
+      .toolbar {
+        display: flex !important;
+        flex-wrap: wrap !important;
+        gap: 10px;
+        align-items: center;
+        justify-content: flex-start;
+      }
+
+      /* Give all toolbar buttons equal flexible width.
+         On wide screens this will try to keep 4 buttons in a row,
+         but will wrap as needed. */
+      .toolbar .btn,
+      .toolbar .btn.ghost,
+      .toolbar .btn.small {
+        box-sizing: border-box;
+        -webkit-box-sizing: border-box;
+        flex: 1 1 calc(25% - 10px); /* prefer 4-per-row layout */
+        min-width: 140px;           /* prevents icon+label collapsing */
+        padding: 8px 12px;         /* normalize padding for .small and .ghost */
+        font-size: 0.95rem;
+        white-space: nowrap;
+      }
+
+      /* If toolbar also contains inputs/selects, keep them usable */
+      .toolbar input,
+      .toolbar select {
+        flex: 2 1 220px;
+        min-width: 120px;
+      }
+
+      /* On medium narrow screens, show 2 buttons per row */
+      @media (max-width: 700px) {
+        .toolbar .btn,
+        .toolbar .btn.ghost,
+        .toolbar .btn.small {
+          flex: 1 1 calc(50% - 10px); /* 2 buttons per row */
+          min-width: 0;
+        }
+        .toolbar input,
+        .toolbar select {
+          flex: 1 1 100%;
+          width: 100%;
+        }
+      }
+
+      /* On very small screens, one button per row for big tap targets */
+      @media (max-width: 360px) {
+        .toolbar .btn,
+        .toolbar .btn.ghost,
+        .toolbar .btn.small {
+          flex: 1 1 100%;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header>
+        <div>
+          <h1>Transaction Tracker — One Page App</h1>
+          <p class="lead">
+            Add, edit, mark received, export and persist your transactions
+            locally. Works offline (saved in your browser).
+          </p>
+        </div>
+
+        <div class="toolbar" role="region" aria-label="Toolbar">
+          <input
+            id="search"
+            placeholder="Search name or type..."
+            aria-label="Search transactions"
+          />
+
+          <select id="filterStatus" aria-label="Filter by status">
+            <option value="all">All Statuses</option>
+            <option value="pending" selected>Not Received</option>
+            <option value="received">Received</option>
+          </select>
+
+          <button
+            id="addNewBtn"
+            class="btn"
+            aria-label="Add new transaction"
+            title="Add New Transaction"
+            type="button"
+            aria-haspopup="dialog"
+          >
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              viewBox="0 0 24 24"
+              width="16"
+              height="16"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <line x1="12" y1="5" x2="12" y2="19"></line>
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+            </svg>
+            <span class="btn-text">Add New</span>
+          </button>
+
+          <button
+            id="exportCsv"
+            class="btn"
+            title="Export CSV"
+            aria-label="Export CSV"
+            type="button"
+          >
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              viewBox="0 0 24 24"
+              width="18"
+              height="18"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+              <polyline points="7 10 12 15 17 10" />
+              <line x1="12" y1="15" x2="12" y2="3" />
+            </svg>
+            <span class="btn-text">Export</span>
+          </button>
+
+          <button
+            id="importCsv"
+            class="btn ghost"
+            title="Import CSV"
+            aria-label="Import CSV"
+            type="button"
+          >
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              viewBox="0 0 24 24"
+              width="18"
+              height="18"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+              <polyline points="7 10 12 5 17 10" />
+              <line x1="12" y1="5" x2="12" y2="21" />
+            </svg>
+            <span class="btn-text">Import</span>
+          </button>
+
+          <!-- Clear All button -->
+          <button
+            id="clearAllBtn"
+            class="btn danger small"
+            title="Clear all transactions"
+            aria-label="Clear all transactions"
+            type="button"
+          >
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              viewBox="0 0 24 24"
+              width="16"
+              height="16"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              style="margin-right: 6px"
+            >
+              <path d="M3 6h18" />
+              <path d="M8 6v12a2 2 0 0 0 2 2h4a2 2 0 0 0 2-2V6" />
+              <path d="M10 11v6" />
+              <path d="M14 11v6" />
+              <path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2" />
+            </svg>
+            <span class="btn-text">Clear</span>
+          </button>
+
+          <!-- compact totals shown inline in toolbar (near Import) -->
+          <div
+            class="summary-toolbar"
+            aria-hidden="false"
+            role="region"
+            aria-label="Transaction totals (quick)"
+          >
+            <div class="summary-badge" title="Amount already received">
+              <div class="label">Received</div>
+              <div id="totalReceived" class="val">0</div>
+            </div>
+
+            <div class="summary-badge" title="Amount pending / not received">
+              <div class="label">To receive</div>
+              <div id="totalPending" class="val">0</div>
+            </div>
+
+            <div class="summary-badge" title="Total amount">
+              <div class="label">Total</div>
+              <div id="totalAll" class="val">0</div>
+            </div>
+          </div>
+
+          <input
+            id="importFile"
+            type="file"
+            accept=".csv,text/csv"
+            style="display: none"
+          />
+        </div>
+      </header>
+
+      <section
+        style="margin-top: 12px"
+        class="card"
+        aria-labelledby="tableTitle"
+      >
+        <div id="tableWrap" class="table-wrap">
+          <table id="txTable" role="table" aria-label="Transactions table">
+            <thead>
+              <tr>
+                <th>NAME</th>
+                <th>AMOUNT</th>
+                <th>TRANSACTION TYPE</th>
+                <th>TRANSACTION DATE</th>
+                <th>CURRENT STATUS</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody id="tbody"></tbody>
+          </table>
+
+          <!-- mobile card list (populated by JS too) -->
+          <div id="cardList" aria-hidden="true"></div>
+
+          <div id="empty" class="empty">
+            No transactions yet. Click "Add New Transaction" to create one.
+          </div>
+        </div>
+
+        <!-- SUMMARY + footer -->
+        <div
+          style="
+            margin-top: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+          "
+        >
+          <!-- place for future summary cards if desired -->
+        </div>
+
+        <!-- original footer info (kept) -->
+        <div
+          class="footer"
+          style="
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+          "
+        >
+          <div class="small">
+            Data saved to browser localStorage. Export to CSV to keep a copy.
+          </div>
+          <div class="small">
+            Tip: Click the status to toggle between Not Received / Received.
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Add / Edit modal (reused for both) -->
+    <div
+      id="modalBackdrop"
+      class="modal-backdrop"
+      aria-hidden="true"
+      role="dialog"
+      aria-modal="true"
+    >
+      <div class="modal card" role="document" aria-labelledby="modalTitle">
+        <h3 id="modalTitle">Add Transaction</h3>
+        <form id="txModalForm" class="grid" aria-describedby="formHelp">
+          <div class="col-12">
+            <label for="mName">Name</label>
+            <input
+              id="mName"
+              type="text"
+              placeholder="VISHESH TOMAR"
+              required
+            />
+          </div>
+          <div class="col-6">
+            <label for="mAmount">Amount</label>
+            <input
+              id="mAmount"
+              type="number"
+              step="1"
+              min="0"
+              placeholder="1000"
+              required
+            />
+          </div>
+          <div class="col-6">
+            <label for="mType">Transaction Type</label>
+            <select id="mType">
+              <option>Debit</option>
+              <option>Credit</option>
+              <option>Refund</option>
+            </select>
+          </div>
+          <div class="col-6">
+            <label for="mDate">Transaction Date</label>
+            <input id="mDate" type="date" />
+          </div>
+          <div class="col-6">
+            <label for="mStatus">Current Status</label>
+            <select id="mStatus">
+              <option value="pending" selected>NOT RECEIVED</option>
+              <option value="received">RECEIVED</option>
+            </select>
+          </div>
+
+          <div
+            class="col-12 actions"
+            style="justify-content: flex-end; margin-top: 6px"
+          >
+            <button id="saveTx" class="btn" type="button">Save</button>
+            <button id="cancelTx" type="button" class="btn ghost">
+              Cancel
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- confirm modal -->
+    <div id="confirmBackdrop" class="modal-backdrop" aria-hidden="true">
+      <div class="modal card" role="dialog" aria-modal="true">
+        <div style="display: flex; gap: 12px; align-items: center">
+          <div aria-hidden>
+            <svg
+              width="36"
+              height="36"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.5"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path
+                d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94A2 2 0 0 0 22.18 18L13.71 3.86a2 2 0 0 0-3.42 0z"
+              ></path>
+              <line x1="12" y1="9" x2="12" y2="13"></line>
+              <line x1="12" y1="17" x2="12.01" y2="17"></line>
+            </svg>
+          </div>
+          <div style="flex: 1">
+            <div id="confirmText" style="font-weight: 600">Are you sure?</div>
+            <div class="muted small" id="confirmSub">
+              This action cannot be undone.
+            </div>
+          </div>
+        </div>
+        <div
+          style="
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+            margin-top: 14px;
+          "
+        >
+          <button id="confirmCancel" class="btn ghost" type="button">
+            Cancel
+          </button>
+          <button id="confirmOk" class="btn danger" type="button">
+            Yes, continue
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- toast area -->
+    <div class="toast-wrap" id="toastWrap" aria-hidden="true"></div>
+
+    <script>
+      /* ---------- toast & confirm ---------- */
+      function showToast(text, opts = { type: "info", duration: 2400 }) {
+        const wrap = document.getElementById("toastWrap");
+        const t = document.createElement("div");
+        t.className = "toast " + (opts.type || "info");
+        t.innerHTML =
+          '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" style="opacity:.95;margin-right:6px"><path d="M12 2v20"></path></svg>' +
+          '<div style="flex:1">' +
+          text +
+          "</div>";
+        wrap.appendChild(t);
+        // force layout then show
+        requestAnimationFrame(() => t.classList.add("show"));
+        if (opts.duration !== 0) {
+          setTimeout(() => {
+            hideToast(t);
+          }, opts.duration);
+        }
+        return () => hideToast(t);
+      }
+      function hideToast(el) {
+        if (!el) return;
+        el.classList.remove("show");
+        setTimeout(() => el.remove(), 220);
+      }
+
+      // confirm dialog -> Promise<boolean>
+      function showConfirm(title, subtitle) {
+        return new Promise((res) => {
+          const backdrop = document.getElementById("confirmBackdrop");
+          const confirmText = document.getElementById("confirmText");
+          const confirmSub = document.getElementById("confirmSub");
+          const ok = document.getElementById("confirmOk");
+          const cancel = document.getElementById("confirmCancel");
+
+          function cleanup() {
+            backdrop.classList.remove("show");
+            backdrop.setAttribute("aria-hidden", "true");
+            ok.removeEventListener("click", onOk);
+            cancel.removeEventListener("click", onCancel);
+            backdrop.removeEventListener("click", onOutside);
+          }
+          function onOk() {
+            cleanup();
+            res(true);
+          }
+          function onCancel() {
+            cleanup();
+            res(false);
+          }
+          function onOutside(e) {
+            if (e.target === backdrop) {
+              onCancel();
+            }
+          }
+
+          confirmText.textContent = title || "Are you sure?";
+          confirmSub.textContent = subtitle || "";
+          backdrop.classList.add("show");
+          backdrop.setAttribute("aria-hidden", "false");
+
+          ok.addEventListener("click", onOk);
+          cancel.addEventListener("click", onCancel);
+          backdrop.addEventListener("click", onOutside);
+        });
+      }
+
+      /* ---------- modal helpers ---------- */
+      const modalBackdrop = document.getElementById("modalBackdrop");
+      function openModal(mode = "add", txIndex = null) {
+        modalBackdrop.classList.add("show");
+        modalBackdrop.setAttribute("aria-hidden", "false");
+        const title = document.getElementById("modalTitle");
+        if (mode === "add") {
+          title.textContent = "Add Transaction";
+          clearModalFields();
+          currentEditIndex = null;
+        } else {
+          title.textContent = "Edit Transaction";
+          fillModalFieldsForEdit(txIndex);
+          currentEditIndex = txIndex;
+        }
+        setTimeout(() => document.getElementById("mName").focus(), 120);
+      }
+      function closeModal() {
+        modalBackdrop.classList.remove("show");
+        modalBackdrop.setAttribute("aria-hidden", "true");
+        currentEditIndex = null;
+      }
+
+      // clicking outside modal closes it
+      modalBackdrop.addEventListener("click", (e) => {
+        if (e.target === e.currentTarget) closeModal();
+      });
+
+      /* ---------- data layer ---------- */
+      const LS_KEY = "tx_tracker_v1";
+      let txs = [];
+      let currentEditIndex = null;
+
+      // elements
+      const tbody = document.getElementById("tbody");
+      const empty = document.getElementById("empty");
+      const addNewBtn = document.getElementById("addNewBtn");
+      const search = document.getElementById("search");
+      const filterStatus = document.getElementById("filterStatus");
+      const exportCsv = document.getElementById("exportCsv");
+      const importCsv = document.getElementById("importCsv");
+      const importFile = document.getElementById("importFile");
+      const cardList = document.getElementById("cardList");
+
+      const clearAllBtn = document.getElementById("clearAllBtn");
+      if (clearAllBtn) {
+        clearAllBtn.addEventListener("click", () => {
+          clearAll(); // uses your existing function
+        });
+      }
+
+      // modal inputs
+      const mName = document.getElementById("mName");
+      const mAmount = document.getElementById("mAmount");
+      const mType = document.getElementById("mType");
+      const mDate = document.getElementById("mDate");
+      const mStatus = document.getElementById("mStatus");
+      const saveTx = document.getElementById("saveTx");
+      const cancelTx = document.getElementById("cancelTx");
+      const txModalForm = document.getElementById("txModalForm");
+
+      // load/save
+      function load() {
+        try {
+          const raw = localStorage.getItem(LS_KEY);
+          txs = raw ? JSON.parse(raw) : [];
+        } catch (e) {
+          txs = [];
+        }
+      }
+      function save() {
+        localStorage.setItem(LS_KEY, JSON.stringify(txs));
+      }
+
+      function formatDateISOToDisplay(d) {
+        if (!d) return "-";
+        // if already YYYY-MM-DD or ISO
+        const dt = new Date(d);
+        if (isNaN(dt)) return d;
+        return dt.toLocaleDateString();
+      }
+
+      function formatNumber(n) {
+        // show integer/decimal formatting using Indian separators
+        const num = Number(n) || 0;
+        // you can change locale if you prefer different formatting
+        return num.toLocaleString("en-IN", { maximumFractionDigits: 2 });
+      }
+
+      function addTransaction(obj) {
+        txs.unshift(obj);
+        save();
+        render();
+        showToast("Transaction added", { type: "success" });
+      }
+      function updateTransaction(index, obj) {
+        if (index == null || !txs[index]) {
+          showToast("Failed to update: item not found", { type: "warn" });
+          return;
+        }
+        txs[index] = obj;
+        save();
+        render();
+        showToast("Transaction updated", { type: "info" });
+      }
+      function deleteTransaction(index) {
+        showConfirm(
+          "Delete transaction?",
+          "This will remove the record permanently."
+        ).then((ok) => {
+          if (!ok) return;
+          txs.splice(index, 1);
+          save();
+          render();
+          showToast("Transaction deleted", { type: "warn" });
+        });
+      }
+      function clearAll() {
+        showConfirm("Clear all transactions?", "This cannot be undone.").then(
+          (ok) => {
+            if (!ok) return;
+            txs = [];
+            save();
+            render();
+            showToast("All transactions cleared", { type: "warn" });
+          }
+        );
+      }
+
+      function toggleStatus(index) {
+        if (index == null || typeof txs[index] === "undefined") return;
+
+        const current = txs[index].status;
+
+        if (current === "pending") {
+          // Confirm going to RECEIVED
+          showConfirm(
+            "Mark as RECEIVED?",
+            "This will move the transaction to RECEIVED. Continue?"
+          ).then((ok) => {
+            if (!ok) {
+              showToast("Action cancelled", { type: "info" });
+              return;
+            }
+            txs[index].status = "received";
+            save();
+            render();
+            showToast("Transaction marked as RECEIVED", { type: "success" });
+          });
+        } else {
+          // Confirm going back to NOT RECEIVED
+          showConfirm(
+            "Mark as NOT RECEIVED?",
+            "This will move the transaction back to NOT RECEIVED. Continue?"
+          ).then((ok) => {
+            if (!ok) {
+              showToast("Action cancelled", { type: "info" });
+              return;
+            }
+            txs[index].status = "pending";
+            save();
+            render();
+            showToast("Transaction marked as NOT RECEIVED", { type: "warn" });
+          });
+        }
+      }
+
+      /* ---------- render ---------- */
+      function render() {
+        const q = (search.value || "").trim().toLowerCase();
+        const fs = filterStatus.value;
+        tbody.innerHTML = "";
+        cardList.innerHTML = "";
+
+        // list with original indexes
+        const list = txs
+          .map((t, idx) => ({ ...t, __idx: idx }))
+          .filter((t) => {
+            if (fs !== "all" && t.status !== fs) return false;
+            if (!q) return true;
+            return (
+              (t.name || "").toLowerCase().includes(q) ||
+              (t.type || "").toLowerCase().includes(q) ||
+              String(t.amount || "").includes(q)
+            );
+          });
+
+        // --- totals (shows Received / Pending / Total) ---
+        // compute over all txs (not just filtered) so totals remain consistent
+        const totalAll = txs.reduce((s, t) => s + (Number(t.amount) || 0), 0);
+        const totalReceived = txs.reduce(
+          (s, t) => s + (t.status === "received" ? Number(t.amount) || 0 : 0),
+          0
+        );
+        const totalPending = txs.reduce(
+          (s, t) => s + (t.status !== "received" ? Number(t.amount) || 0 : 0),
+          0
+        );
+
+        // write into DOM (safe even if element missing)
+        const elAll = document.getElementById("totalAll");
+        const elRecv = document.getElementById("totalReceived");
+        const elPend = document.getElementById("totalPending");
+        if (elAll) elAll.textContent = formatNumber(totalAll);
+        if (elRecv) elRecv.textContent = formatNumber(totalReceived);
+        if (elPend) elPend.textContent = formatNumber(totalPending);
+
+        // toggle display
+        const tableEl = document.getElementById("txTable");
+        // show empty if nothing
+        if (list.length === 0) {
+          empty.style.display = "block";
+          tableEl.style.display = "none";
+          cardList.style.display = "none";
+          cardList.setAttribute("aria-hidden", "true");
+        } else {
+          empty.style.display = "none";
+          // if CSS hides table on small screens, keep JS in sync by using computed style
+          const smallScreen =
+            window.matchMedia && window.matchMedia("(max-width:700px)").matches;
+          if (smallScreen) {
+            tableEl.style.display = "none";
+            cardList.style.display = "block";
+            cardList.setAttribute("aria-hidden", "false");
+          } else {
+            tableEl.style.display = "";
+            cardList.style.display = "none";
+            cardList.setAttribute("aria-hidden", "true");
+          }
+        }
+
+        // create table rows (for larger screens)
+        list.forEach((t) => {
+          const tr = document.createElement("tr");
+          tr.className = "row smooth";
+          const nameTd = document.createElement("td");
+          nameTd.textContent = t.name || "-";
+          nameTd.className = "truncate";
+          const amtTd = document.createElement("td");
+          amtTd.textContent =
+            t.amount != null && t.amount !== "" ? String(t.amount) : "-";
+          const typeTd = document.createElement("td");
+          typeTd.textContent = t.type || "-";
+          const dateTd = document.createElement("td");
+          dateTd.textContent = formatDateISOToDisplay(t.date);
+          const statusTd = document.createElement("td");
+          const statusLbl = document.createElement("span");
+          statusLbl.className =
+            "status " + (t.status === "received" ? "received" : "pending");
+          statusLbl.textContent =
+            t.status === "received" ? "RECEIVED" : "NOT RECEIVED";
+          const rowIndex = t.__idx;
+          statusLbl.addEventListener("click", () => toggleStatus(rowIndex));
+          statusTd.appendChild(statusLbl);
+
+          const ctrl = document.createElement("td");
+          ctrl.className = "controls";
+          const editBtn = document.createElement("button");
+          editBtn.className = "btn-icon";
+          editBtn.title = "Edit";
+          editBtn.type = "button";
+          editBtn.setAttribute(
+            "aria-label",
+            "Edit " + (t.name || "transaction")
+          );
+          editBtn.innerHTML =
+            '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h16a1 1 0 0 0 1-1v-7"/><path d="M18.5 2.5a2.12 2.12 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>';
+          editBtn.addEventListener("click", () => openModal("edit", rowIndex));
+          const delBtn = document.createElement("button");
+          delBtn.className = "btn-icon";
+          delBtn.title = "Delete";
+          delBtn.type = "button";
+          delBtn.setAttribute(
+            "aria-label",
+            "Delete " + (t.name || "transaction")
+          );
+          delBtn.innerHTML =
+            '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2"/></svg>';
+          delBtn.addEventListener("click", () => deleteTransaction(rowIndex));
+          ctrl.appendChild(editBtn);
+          ctrl.appendChild(delBtn);
+
+          tr.appendChild(nameTd);
+          tr.appendChild(amtTd);
+          tr.appendChild(typeTd);
+          tr.appendChild(dateTd);
+          tr.appendChild(statusTd);
+          tr.appendChild(ctrl);
+          tbody.appendChild(tr);
+
+          // create mobile card representation
+          const card = document.createElement("div");
+          card.className = "row-card";
+          card.dataset.idx = rowIndex;
+          const innerHTML = `
+          <div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start">
+            <div style="min-width:0;flex:1">
+              <div style="display:flex;gap:8px;align-items:center">
+                <div style="font-weight:700" class="truncate card-name">${escapeHtml(
+                  t.name || "-"
+                )}</div>
+                <div style="font-size:0.85rem;color:var(--muted)">${escapeHtml(
+                  t.type || "-"
+                )}</div>
+              </div>
+              <div style="margin-top:6px;font-size:0.95rem;color:var(--muted)">${formatDateISOToDisplay(
+                t.date
+              )}</div>
+            </div>
+            <div style="display:flex;flex-direction:column;align-items:end;gap:8px">
+              <div style="font-weight:700" class="card-amount">${
+                t.amount != null ? escapeHtml(t.amount) : "-"
+              }</div>
+              <div class="card-status-area">${
+                t.status === "received"
+                  ? '<span class="status received">RECEIVED</span>'
+                  : '<span class="status pending">NOT RECEIVED</span>'
+              }</div>
+            </div>
+          </div>
+          <div style="display:flex;gap:8px;margin-top:10px;justify-content:flex-end">
+            <button class="btn small card-edit" type="button" aria-label="Edit">Edit</button>
+            <button class="btn ghost small card-delete" type="button" aria-label="Delete">Delete</button>
+          </div>
+        `;
+          card.innerHTML = innerHTML;
+          cardList.appendChild(card);
+        });
+
+        // attach mobile card listeners using delegation
+        cardList.querySelectorAll(".card-edit").forEach((btn) => {
+          btn.addEventListener("click", (e) => {
+            const parent = e.currentTarget.closest(".row-card");
+            const idx = Number(parent.dataset.idx);
+            openModal("edit", idx);
+          });
+        });
+        cardList.querySelectorAll(".card-delete").forEach((btn) => {
+          btn.addEventListener("click", (e) => {
+            const parent = e.currentTarget.closest(".row-card");
+            const idx = Number(parent.dataset.idx);
+            deleteTransaction(idx);
+          });
+        });
+        // status toggle in cards (delegation)
+        cardList.querySelectorAll(".card-status-area").forEach((area) => {
+          const parent = area.closest(".row-card");
+          const idx = Number(parent.dataset.idx);
+          area.addEventListener("click", (e) => {
+            // toggle when clicking the status or its container
+            if (
+              e.target &&
+              (e.target.classList.contains("status") ||
+                e.currentTarget.contains(e.target))
+            ) {
+              toggleStatus(idx);
+            }
+          });
+        });
+      }
+
+      // helper to escape HTML inserted into card
+      function escapeHtml(s) {
+        return String(s)
+          .replaceAll("&", "&amp;")
+          .replaceAll("<", "&lt;")
+          .replaceAll(">", "&gt;");
+      }
+
+      /* ---------- handlers (Add) ---------- */
+      addNewBtn.addEventListener("click", () => openModal("add"));
+
+      cancelTx.addEventListener("click", () => {
+        closeModal();
+      });
+
+      function clearModalFields() {
+        mName.value = "";
+        mAmount.value = "";
+        mType.value = "Debit";
+        mDate.value = "";
+        mStatus.value = "pending";
+      }
+
+      function fillModalFieldsForEdit(index) {
+        if (index == null || typeof txs[index] === "undefined") return;
+        const tx = txs[index];
+        mName.value = tx.name || "";
+        mAmount.value =
+          typeof tx.amount !== "undefined" && tx.amount !== null
+            ? tx.amount
+            : "";
+        mType.value = tx.type || "Debit";
+        mDate.value = tx.date
+          ? new Date(tx.date).toISOString().slice(0, 10)
+          : "";
+        mStatus.value = tx.status || "pending";
+      }
+
+      // allow Enter key to submit form
+      txModalForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        saveTx.click();
+      });
+
+      saveTx.addEventListener("click", () => {
+        const name = mName.value.trim();
+        const amountRaw = mAmount.value;
+        const amount = amountRaw === "" ? null : Number(amountRaw);
+        const type = mType.value;
+        const dateInput = mDate.value;
+        const date = dateInput
+          ? new Date(dateInput).toISOString()
+          : new Date().toISOString();
+        const status = mStatus.value;
+        if (!name || amount === null || isNaN(amount) || amount < 0) {
+          showToast("Please provide valid name and non-negative amount.", {
+            type: "warn",
+          });
+          return;
+        }
+
+        const obj = { name, amount, type, date, status };
+
+        if (currentEditIndex == null) {
+          addTransaction(obj);
+        } else {
+          updateTransaction(currentEditIndex, obj);
+        }
+        closeModal();
+      });
+
+      /* ---------- export CSV ---------- */
+      function arrayToCsv(rows) {
+        return rows
+          .map((r) =>
+            r.map((c) => '"' + String(c).replace(/"/g, '""') + '"').join(",")
+          )
+          .join("\n");
+      }
+      exportCsv.addEventListener("click", () => {
+        if (txs.length === 0) {
+          showToast("No data to export", { type: "warn" });
+          return;
+        }
+        const header = [
+          "NAME",
+          "AMOUNT",
+          "TRANSACTION TYPE",
+          "TRANSACTION DATE",
+          "CURRENT STATUS",
+        ];
+        const rows = txs.map((t) => [
+          t.name,
+          t.amount,
+          t.type,
+          t.date,
+          t.status,
+        ]);
+        const csv = arrayToCsv([header, ...rows]);
+        const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "transactions.csv";
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        showToast("CSV exported", { type: "success" });
+      });
+
+      /* ---------- import CSV (simple parser) ---------- */
+      importCsv.addEventListener("click", () => importFile.click());
+      importFile.addEventListener("change", (e) => {
+        const f = e.target.files[0];
+        if (!f) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          try {
+            const text = ev.target.result;
+            const lines = text.split(/\r?\n/);
+            const parsed = [];
+            for (let i = 0; i < lines.length; i++) {
+              const rawLine = lines[i].trim();
+              if (!rawLine) continue;
+              // skip header if detected (simple)
+              if (i === 0 && /name/i.test(rawLine) && /amount/i.test(rawLine))
+                continue;
+              // simple robust CSV split (handles quoted fields)
+              const cols = [];
+              let cur = "",
+                inQuotes = false;
+              for (let j = 0; j < rawLine.length; j++) {
+                const ch = rawLine[j];
+                if (ch === '"') {
+                  if (inQuotes && rawLine[j + 1] === '"') {
+                    cur += '"';
+                    j++;
+                  } else {
+                    inQuotes = !inQuotes;
+                  }
+                } else if (ch === "," && !inQuotes) {
+                  cols.push(cur);
+                  cur = "";
+                } else cur += ch;
+              }
+              cols.push(cur);
+              if (cols.length === 1 && cols[0].trim() === "") continue;
+              parsed.push({
+                name: (cols[0] || "Untitled").trim(),
+                amount: Number((cols[1] || "0").trim() || 0),
+                type: (cols[2] || "Debit").trim() || "Debit",
+                date:
+                  (cols[3] || new Date().toISOString()).trim() ||
+                  new Date().toISOString(),
+                status: (cols[4] || "pending").toLowerCase().includes("recv")
+                  ? "received"
+                  : "pending",
+              });
+            }
+
+            if (parsed.length) {
+              showConfirm(
+                "Import CSV",
+                "Append to existing list? Click Cancel to replace entire list."
+              ).then((ok) => {
+                if (ok) txs = parsed.concat(txs);
+                else txs = parsed;
+                save();
+                render();
+                showToast("Imported " + parsed.length + " transactions", {
+                  type: "success",
+                });
+              });
+            } else showToast("No rows found to import", { type: "warn" });
+          } catch (err) {
+            console.error(err);
+            showToast("Failed to parse CSV", { type: "warn" });
+          }
+        };
+        reader.readAsText(f);
+        e.target.value = "";
+      });
+
+      /* ---------- seed if empty ---------- */
+      function seedIfEmpty() {
+        if (txs.length === 0) {
+          txs = [
+            {
+              name: "VISHESH TOMAR",
+              amount: 1000,
+              type: "Debit",
+              date: new Date().toISOString(),
+              status: "pending",
+            },
+            {
+              name: "OM GOURAV",
+              amount: 1000,
+              type: "Debit",
+              date: new Date().toISOString(),
+              status: "pending",
+            },
+          ];
+          save();
+        }
+      }
+
+      /* ---------- init ---------- */
+      load();
+      seedIfEmpty();
+      render();
+
+      // search & filter hooks
+      search.addEventListener("input", () => render());
+      filterStatus.addEventListener("change", () => render());
+
+      // accessibility: close modals on escape
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") {
+          closeModal();
+          document.getElementById("confirmBackdrop").classList.remove("show");
+          document
+            .getElementById("confirmBackdrop")
+            .setAttribute("aria-hidden", "true");
+        }
+      });
+
+      // ensure confirm backdrop outside-click also closes (safety)
+      document
+        .getElementById("confirmBackdrop")
+        .addEventListener("click", (e) => {
+          if (e.target === e.currentTarget) {
+            document.getElementById("confirmBackdrop").classList.remove("show");
+            document
+              .getElementById("confirmBackdrop")
+              .setAttribute("aria-hidden", "true");
+          }
+        });
+
+      // Re-render on orientation change or resize for safety
+      window.addEventListener("resize", () => {
+        render();
+      });
+    </script>
+  </body>
+</html>
